@@ -1,0 +1,72 @@
+dataset:
+  type: 'flexible'
+  name: 'synthetic_d20'
+  data_dim: 20
+
+  generation_method: 'noisy_circle'
+  radius: 6.0
+  noise_generation_type: 'heteroscedastic'
+  noise_std_dev_min_generate: 0.8
+  noise_std_dev_max_generate: 1.2
+
+  mode: 'load'
+  data_path: null
+  clean_data_path: null
+  covariance_std_dev_path: null
+  covariance_handling_load: 'heteroscedastic_std_dev_from_file'
+
+model:
+  n_samples: 2000
+  M: 20.0
+
+  flow:
+    num_blocks: 4
+    hidden_features: 128
+    num_bins: 8
+
+training:
+  loss: 'sdgm'
+  batch_size: 1024
+  total_training_steps: 10000
+  checkpoint_freq_steps: 2000
+  eval_freq_steps: 0
+  log_freq_steps: 500
+  save_latest_checkpoint: True
+  eps: !!float 1e-3
+  T: 1.5
+  objective: 'is'
+
+optim:
+  lr: !!float 5e-5
+  beta1: 0.9
+  eps: !!float 1e-8
+  warmup_steps: 1000
+  grad_clip: 1.0
+  weight_decay: !!float 1e-5
+
+evaluation:
+  eval_batch_size: 1024
+  num_support: 4000
+  num_true_g_points: 2000
+  max_eval_batches: 0
+
+  log_likelihood_enabled: True
+  fisher_divergence_enabled: True
+  w2_enabled: True
+  w2_params:
+    use_sinkhorn: True
+    sinkhorn_reg: !!float 0.01
+    sinkhorn_max_iter: 1000
+    sinkhorn_stop_thr: !!float 1e-9
+    sinkhorn_method: 'sinkhorn_log'
+
+sampling:
+  t_integration_start: !!float 0.999
+  t_integration_end: !!float 0.001
+  ode_method: 'dopri5'
+  atol: !!float 1e-4
+  rtol: !!float 1e-4
+  score_eval_precision: 'float32'
+  g_samples: 2000
+
+device: 'cuda'
